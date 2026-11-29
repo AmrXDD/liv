@@ -1,189 +1,98 @@
-import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { gsap, ScrollTrigger, registerGsap } from "@/lib/gsap";
-import { prefersReducedMotion } from "@/lib/utils";
 import { Container } from "@/components/ui/Container";
-import { MagneticButton } from "@/components/ui/MagneticButton";
-import { Button } from "@/components/ui/Button";
-import { MedicalDisclaimer } from "@/components/ui/MedicalDisclaimer";
-import { BloodSugarAnimation } from "./BloodSugarAnimation";
-import { useDirection } from "@/hooks/useDirection";
-import { cn } from "@/lib/utils";
-import { SELF_GUIDED_PATH } from "@/lib/routes";
+import { Link } from "@/lib/langRouting";
+import { IR_QUIZ_PATH } from "@/lib/routes";
 
+/**
+ * Home page hero (approved design 2026-11-29, livcontentgen/knowledge/2026-11-29-homepage-hero).
+ * Desktop: text 7 : photo 5, proof card overlapping the photo's lower inside corner.
+ * Mobile order: text, button, quiz link, photo + card, pills, disclaimer.
+ * Copy lives in src/content/{en,ar}.json under "homeHero" (gender neutral, home page only).
+ */
 export function Hero() {
   const { t } = useTranslation();
-  const { isRtl } = useDirection();
-  const root = useRef<HTMLDivElement | null>(null);
-  const titleRef = useRef<HTMLHeadingElement | null>(null);
-
-  useEffect(() => {
-    registerGsap();
-    const node = root.current;
-    if (!node) return;
-    if (prefersReducedMotion()) return;
-
-    const ctx = gsap.context(() => {
-      // Eyebrow + meta
-      gsap.from("[data-hero-eyebrow]", { y: 20, opacity: 0, duration: 0.9, delay: 0.4 });
-
-      // Word-by-word stagger on the title.
-      // Start state is set imperatively here (NOT via Tailwind class) so the
-      // title remains visible if JS fails or reduced-motion is on.
-      const words = titleRef.current?.querySelectorAll<HTMLSpanElement>(".hero-word > span");
-      if (words?.length) {
-        gsap.set(words, { yPercent: 110 });
-        gsap.to(words, {
-          yPercent: 0,
-          duration: 1.3,
-          ease: "expo.out",
-          stagger: 0.08,
-          delay: 0.55,
-        });
-      }
-
-      gsap.from("[data-hero-lede]", { y: 20, opacity: 0, duration: 0.9, delay: 1.1 });
-      gsap.from("[data-hero-cta]", {
-        y: 16,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.08,
-        delay: 1.25,
-      });
-      gsap.from("[data-hero-metric]", {
-        y: 20,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.1,
-        delay: 1.45,
-      });
-
-      // Background shapes parallax
-      gsap.to("[data-hero-blob='1']", {
-        yPercent: -20,
-        scale: 1.06,
-        ease: "none",
-        scrollTrigger: { trigger: node, start: "top top", end: "bottom top", scrub: true },
-      });
-      gsap.to("[data-hero-blob='2']", {
-        yPercent: 30,
-        ease: "none",
-        scrollTrigger: { trigger: node, start: "top top", end: "bottom top", scrub: true },
-      });
-
-      // Mouse parallax on hero shapes
-      const onMove = (e: PointerEvent) => {
-        const x = (e.clientX / window.innerWidth - 0.5) * 30;
-        const y = (e.clientY / window.innerHeight - 0.5) * 30;
-        gsap.to("[data-hero-shape]", { x, y, duration: 1.2, ease: "power3.out" });
-      };
-      window.addEventListener("pointermove", onMove);
-      return () => window.removeEventListener("pointermove", onMove);
-    }, node);
-
-    return () => {
-      ctx.revert();
-      ScrollTrigger.refresh();
-    };
-  }, []);
-
-  const titleWords = [
-    t("hero.titleA"),
-    t("hero.titleB"),
-    t("hero.titleC"),
-    t("hero.titleD"),
-  ];
-  const metrics = (t("hero.metrics", { returnObjects: true }) as { value: string; label: string }[]) || [];
+  const pills = (t("homeHero.pills", { returnObjects: true }) as string[]) || [];
+  // Keep "Insulin resistance." together on one line.
+  const title = t("homeHero.title").replace(". ", ". ");
 
   return (
-    <section
-      ref={root}
-      className="relative isolate overflow-hidden bg-surface-base bg-editorial pb-24 pt-16 lg:pt-24"
-    >
-      {/* Background visual layer */}
-      <div className="pointer-events-none absolute inset-0 z-0">
-        <div
-          data-hero-blob="1"
-          data-hero-shape
-          className="absolute -top-20 -end-20 h-[70vw] max-h-[400px] w-[70vw] max-w-[400px] rounded-full bg-gradient-to-br from-forest-300/40 via-forest-500/20 to-transparent blur-3xl md:-top-40 md:-end-40 md:h-[60vw] md:max-h-[800px] md:w-[60vw] md:max-w-[800px]"
-        />
-        <div
-          data-hero-blob="2"
-          data-hero-shape
-          className="absolute -bottom-16 -start-16 h-[60vw] max-h-[350px] w-[60vw] max-w-[350px] rounded-full bg-gradient-to-tr from-coral-400/40 via-coral-300/20 to-transparent blur-3xl md:-bottom-32 md:-start-32 md:h-[50vw] md:max-h-[700px] md:w-[50vw] md:max-w-[700px]"
-        />
-        <div className="absolute inset-0 bg-grain opacity-40" />
-      </div>
-
-      <Container className="relative z-10">
-        <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <header className="lg:col-span-8">
-            <div data-hero-eyebrow className="eyebrow mb-8">
-              {t("hero.eyebrow")}
+    <section className="bg-[#f9f6f1] text-[#0d0d0d]">
+      <Container>
+        <div className="grid items-center gap-x-[72px] gap-y-6 pb-12 pt-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:grid-rows-[1fr_auto] lg:pb-12 lg:pt-14">
+          {/* Text + buttons */}
+          <div className="flex flex-col gap-5 lg:col-start-1 lg:row-start-1 lg:self-end lg:gap-6">
+            <div className="text-[13px] font-bold uppercase tracking-[0.14em] text-[#006c45]">
+              {t("homeHero.eyebrow")}
             </div>
-
-            <h1
-              ref={titleRef}
-              className={cn(
-                "display-serif text-display-2xl text-balance",
-                isRtl ? "tracking-normal leading-[1.15]" : "tracking-tightest"
-              )}
-              aria-label={titleWords.join(" ")}
-            >
-              {titleWords.map((word, i) => (
-                <span key={i} className="hero-word inline-block overflow-hidden align-baseline mx-1.5">
-                  <span className="inline-block will-change-transform">
-                    {i === 1 ? (
-                      isRtl ? (
-                        <em className="not-italic text-forest-600">{word}</em>
-                      ) : (
-                        <em className="text-gradient-forest not-italic">{word}</em>
-                      )
-                    ) : (
-                      word
-                    )}
-                  </span>
-                </span>
-              ))}
+            <h1 className="text-balance text-[34px] font-black leading-[1.12] tracking-normal lg:text-[56px] lg:leading-[1.08] rtl:leading-[1.25] rtl:lg:leading-[1.2]">
+              {title}
             </h1>
-
-            <p
-              data-hero-lede
-              className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-muted text-pretty"
-            >
-              {t("hero.lede")}
+            <p className="max-w-[600px] text-pretty text-[17px] leading-[1.55] text-[#2a2a2a] lg:text-[19px]">
+              {t("homeHero.subhead")}
             </p>
-
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <div data-hero-cta>
-                <MagneticButton to="/consultations">{t("cta.primary")}</MagneticButton>
-              </div>
-              <div data-hero-cta>
-                <Button to={SELF_GUIDED_PATH} variant="ghost" arrow>
-                  {t("cta.secondary")}
-                </Button>
-              </div>
+            <div className="mt-1 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-7 lg:mt-2">
+              <Link
+                to="/consultations"
+                className="inline-flex items-center justify-center rounded-full bg-[#006c45] px-8 py-4 text-lg font-bold text-white shadow-[0_24px_60px_-12px_rgba(0,108,69,0.25)] transition-colors hover:bg-[#00543a] lg:py-[18px]"
+              >
+                {t("homeHero.primary")}
+              </Link>
+              <Link
+                to={IR_QUIZ_PATH}
+                className="text-base font-semibold text-[#006c45] underline underline-offset-[3px] hover:text-[#00543a]"
+              >
+                {t("homeHero.quiz")}
+              </Link>
             </div>
-
-            <MedicalDisclaimer className="mt-6 max-w-xl" />
-          </header>
-
-          <div className="lg:col-span-4" data-hero-shape>
-            <BloodSugarAnimation />
           </div>
-        </div>
 
-        <div className="mt-20 grid grid-cols-3 gap-6 border-t border-ink/10 pt-10">
-          {metrics.map((m, i) => (
-            <div key={i} data-hero-metric>
-              <div className="display-serif text-display-md tracking-tightest text-forest-500">
-                {m.value}
-              </div>
-              <div className="mt-2 text-sm font-medium uppercase tracking-wider text-ink-muted">
-                {m.label}
+          {/* Photo + proof card */}
+          <div className="relative mt-2 h-[460px] sm:h-[560px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:h-[680px]">
+            <img
+              src="/home/hero-hike.webp"
+              alt={t("homeHero.photoAlt")}
+              width={1040}
+              height={1300}
+              {...{ fetchpriority: "high" }}
+              decoding="async"
+              className="h-full w-full rounded-[28px] object-cover object-[50%_60%]"
+            />
+            <div className="absolute bottom-4 start-4 flex items-center gap-3.5 rounded-[20px] bg-white p-3 shadow-[0_12px_32px_rgba(0,108,69,0.10),0_2px_6px_rgba(13,13,13,0.06)] lg:-start-10 lg:bottom-10">
+              <img
+                src="/home/hero-meter.webp"
+                alt={t("homeHero.meterAlt")}
+                width={80}
+                height={100}
+                loading="eager"
+                decoding="async"
+                className="h-[100px] w-20 rounded-xl object-cover"
+              />
+              <div className="flex flex-col gap-0.5 pe-3">
+                <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#006c45]">
+                  {t("homeHero.proofLabel")}
+                </span>
+                <span dir="ltr" className="text-start text-[32px] font-black leading-[1.1]">
+                  79{" "}
+                  <span className="text-[15px] font-semibold text-[#5a5a5a]">mg/dL</span>
+                </span>
+                <span className="text-[13px] text-[#5a5a5a]">{t("homeHero.proofNote")}</span>
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Pills + disclaimer */}
+          <div className="flex flex-col gap-4 lg:col-start-1 lg:row-start-2 lg:self-start">
+            <ul className="flex flex-wrap gap-3 text-[15px] font-semibold text-[#2a2a2a]">
+              {pills.map((p) => (
+                <li key={p} className="rounded-full bg-[#e8f0ec] px-4 py-2">
+                  {p}
+                </li>
+              ))}
+            </ul>
+            <p className="max-w-[560px] text-xs leading-[1.55] text-[#5a5a5a]">
+              {t("homeHero.disclaimer")}
+            </p>
+          </div>
         </div>
       </Container>
     </section>
