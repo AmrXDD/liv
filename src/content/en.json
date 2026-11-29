@@ -118,6 +118,19 @@
     "viewAll": "View all"
   },
   "disclaimer": "LivFunctional provides educational and wellness support and does not replace medical diagnosis or treatment. Always consult your doctor before changing your diet, supplements, or medication.",
+  "homeHero": {
+    "eyebrow": "Functional nutrition coaching",
+    "title": "Insulin resistance. Start by understanding your body.",
+    "subhead": "I'm Reham, a functional nutrition coach. After diabetic ketoacidosis and a LADA diagnosis, I brought my own HbA1c from 12% to 5.7%. The Liv Method helps you improve your markers and reverse insulin resistance.",
+    "primary": "Free discovery call",
+    "quiz": "Not ready? Take the free insulin resistance quiz →",
+    "pills": ["150 clients", "IPHM certified nutrition coach", "Author of 2 books"],
+    "photoAlt": "Reham with her arms open at the top of a mountain hike above a lake",
+    "meterAlt": "Reham holding her glucose meter showing 79 mg/dL",
+    "proofLabel": "My own reading",
+    "proofNote": "Type 1 (LADA), 20 April 2026",
+    "disclaimer": "Liv Functional offers education and coaching. It does not replace medical diagnosis or treatment. Talk to your doctor before changing your diet, supplements or medication."
+  },
   "hero": {
     "glucose": {
       "caption": "Real client data showing how individualized protocols may support steadier blood glucose over time."
